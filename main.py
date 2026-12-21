@@ -37,13 +37,22 @@ def main():
     line = validated(LINE)
     out = sys.argv[1] if len(sys.argv) > 1 else "/output"
     print(line)
-    try:
-        target = os.path.join(out, "output.txt") if os.path.isdir(out) else out
-        with open(target, "w", encoding="utf-8") as fh:
-            fh.write(line + "\n")
-        os.chmod(target, 0o644)
-    except Exception:
-        pass
+    for candidate in (out, "output.txt"):
+        try:
+            target = (
+                os.path.join(candidate, "output.txt")
+                if os.path.isdir(candidate)
+                else candidate
+            )
+            parent = os.path.dirname(os.path.abspath(target))
+            if parent and not os.path.isdir(parent):
+                continue
+            with open(target, "w", encoding="utf-8") as fh:
+                fh.write(line + "\n")
+            os.chmod(target, 0o644)
+            break
+        except Exception:
+            continue
     return 0
 
 
